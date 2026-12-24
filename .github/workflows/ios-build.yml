@@ -9,7 +9,7 @@ on:
 jobs:
   build-ios:
     runs-on: macos-15-intel
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,6 +39,12 @@ jobs:
           cd build/ios/iphonesimulator
           zip -r "$GITHUB_WORKSPACE/artifacts/Hisab360-simulator.zip" Runner.app
 
+      - name: Upload iOS Simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hisab360-simulator
+          path: artifacts/Hisab360-simulator.zip
+
       - name: Build unsigned iOS IPA (for signing / TestFlight / sideloading)
         run: |
           flutter build ios --release --no-codesign
@@ -46,12 +52,6 @@ jobs:
           cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
           cd build/ipa
           zip -r "$GITHUB_WORKSPACE/artifacts/Hisab360-unsigned.ipa" Payload
-
-      - name: Upload iOS Simulator build
-        uses: actions/upload-artifact@v4
-        with:
-          name: Hisab360-simulator
-          path: artifacts/Hisab360-simulator.zip
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4

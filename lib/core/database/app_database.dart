@@ -331,7 +331,7 @@ class AppDatabase extends _$AppDatabase {
           name: 'hisab360_v1', 
           web: DriftWebOptions(
             sqlite3Wasm: Uri.parse('sqlite3.wasm'),
-            // Removed driftWorker to simplify deployment and resolve 404
+            driftWorker: Uri.parse('drift_worker.js'),
           ),
         ));
 
