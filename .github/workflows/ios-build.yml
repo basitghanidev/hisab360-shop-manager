@@ -27,6 +27,9 @@ jobs:
       - name: Install Dart dependencies
         run: flutter pub get
 
+      - name: Generate Database Code
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Build iOS Simulator app (for Appetize.io)
         run: |
           flutter build ios --simulator --debug --no-codesign
