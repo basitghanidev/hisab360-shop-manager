@@ -1,0 +1,55 @@
+name: iOS Build (Unsigned IPA & Simulator)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Check Flutter & Xcode versions
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Build iOS Simulator app (for Appetize.io)
+        run: |
+          flutter build ios --simulator --debug --no-codesign
+          mkdir -p artifacts
+          cd build/ios/iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/artifacts/Hisab360-simulator.zip" Runner.app
+
+      - name: Build unsigned iOS IPA (for signing / TestFlight / sideloading)
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir -p build/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -r "$GITHUB_WORKSPACE/artifacts/Hisab360-unsigned.ipa" Payload
+
+      - name: Upload iOS Simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hisab360-simulator
+          path: artifacts/Hisab360-simulator.zip
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hisab360-unsigned-ipa
+          path: artifacts/Hisab360-unsigned.ipa

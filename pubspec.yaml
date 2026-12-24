@@ -37,9 +37,6 @@ dependencies:
   # === CONNECTIVITY ===
   connectivity_plus: ^6.1.5
   
-  # === BACKGROUND TASKS ===
-  background_fetch: ^1.2.5
-  
   # === CLOUD & BACKUP ===
   file_picker: ^8.3.7
   google_sign_in: ^6.3.0
@@ -93,4 +90,3 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/fonts/
