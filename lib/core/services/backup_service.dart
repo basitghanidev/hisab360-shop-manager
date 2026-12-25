@@ -22,7 +22,9 @@ class BackupService {
     'customers',
     'item_categories',
     'unit_types',
+    'expense_categories',
     'items',
+    'item_price_history',
     'wholesaler_item_prices',
     'price_log',
     'stock_batches',
@@ -31,8 +33,10 @@ class BackupService {
     'invoice_items',
     'payments',
     'ledger_entries',
+    'expenses',
     'audit_logs',
     'draft_invoices',
+    'backup_logs',
   ];
 
   /// Creates the backup file and returns its path.
@@ -147,8 +151,9 @@ class BackupService {
     }
 
     await _db.transaction(() async {
-      // Delete in reverse dependency order.
+      // Delete in reverse dependency order, skipping tables absent from older backups.
       for (final tableName in _tableNames.reversed) {
+        if (data[tableName] is! List) continue;
         try {
           await _db.customStatement('DELETE FROM "$tableName"');
         } catch (_) {} 
